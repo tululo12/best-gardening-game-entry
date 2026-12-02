@@ -5,7 +5,7 @@ import { buySeed, endDay, feedBed, harvestBed, plantCrop, sellBasket, waterBed }
 import { playCoin, playDay, playError, playHarvest, playPlant, playWater } from './audio.js';
 
 export const LAYOUT = {
-  bedX: 36, bedY: 150, bedW: 176, bedH: 128, gapX: 16, gapY: 16,
+  bedX: 36, bedY: 174, bedW: 176, bedH: 120, gapX: 16, gapY: 14,
   panelX: 812, panelW: 432,
   toolbarY: 606,
 };

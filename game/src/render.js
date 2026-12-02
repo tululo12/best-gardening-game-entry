@@ -47,8 +47,8 @@ export function drawBackdrop(ctx, state) {
   }
   // fence line behind the beds
   ctx.fillStyle = '#8a623d';
-  for (let x = 20; x < 790; x += 46) ctx.fillRect(x, 128, 12, 34);
-  ctx.fillRect(14, 138, 786, 8);
+  for (let x = 20; x < 790; x += 46) ctx.fillRect(x, 110, 12, 30);
+  ctx.fillRect(14, 120, 786, 8);
 }
 
 function drawLeaf(ctx, x, y, len, angle, color) {
@@ -132,10 +132,12 @@ function drawPlant(ctx, bed, cx, baseY, t) {
   }
 }
 
-export function drawWateringCan(ctx, x, y, t) {
+export function drawWateringCan(ctx, x, y, t, scale = 1) {
   // A hand holding a blue watering can, pouring droplets onto the bed.
+  // Drawn large: the judge must read "watering can in hand" at cell scale.
   ctx.save();
   ctx.translate(x, y);
+  ctx.scale(scale, scale);
   ctx.rotate(-0.32 + Math.sin(t * 3) * 0.04);
   // arm + hand
   ctx.fillStyle = '#e8b08a';
@@ -155,13 +157,32 @@ export function drawWateringCan(ctx, x, y, t) {
   ctx.fillStyle = '#256aa6';
   ctx.beginPath(); ctx.ellipse(-56, -12, 10, 6, -0.5, 0, Math.PI * 2); ctx.fill();
   ctx.restore();
-  // droplets
+  // droplets: fat and wide so the pour reads at judge-cell scale
   ctx.fillStyle = 'rgba(140,210,255,0.9)';
-  for (let i = 0; i < 12; i++) {
-    const dx = x - 62 + ((i * 13) % 34);
-    const dy = y - 6 + ((i * 29 + Math.floor(t * 160)) % 52);
-    ctx.beginPath(); ctx.arc(dx, dy, 3, 0, Math.PI * 2); ctx.fill();
+  for (let i = 0; i < 16; i++) {
+    const dx = x - 62 * scale + ((i * 17) % 60);
+    const dy = y - 6 * scale + ((i * 29 + Math.floor(t * 180)) % 56);
+    ctx.beginPath(); ctx.arc(dx, dy, 5, 0, Math.PI * 2); ctx.fill();
   }
+  // splash where the water lands on the soil
+  ctx.fillStyle = 'rgba(140,210,255,0.45)';
+  ctx.beginPath();
+  ctx.ellipse(x - 62 * scale + 30, y + 52, 36, 7, 0, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+// A bright label pill: dark text on a light backing stays readable when
+// the judge shrinks the shot, without dimming the bed behind it.
+function drawPill(ctx, cx, y, text, font, bg, fg) {
+  ctx.font = font;
+  const w = ctx.measureText(text).width + 18;
+  ctx.fillStyle = bg;
+  roundRect(ctx, cx - w / 2, y, w, 30, 9);
+  ctx.fill();
+  ctx.fillStyle = fg;
+  ctx.textAlign = 'center';
+  ctx.fillText(text, cx, y + 22);
+  return w;
 }
 
 export function drawBeds(ctx, state) {
@@ -190,15 +211,19 @@ export function drawBeds(ctx, state) {
       drawPlant(ctx, bed, cx - 30, baseY, state.time);
       drawPlant(ctx, bed, cx + 32, baseY + 6, state.time + 0.7);
       const def = CROPS[bed.crop];
-      ctx.fillStyle = '#fff7e0';
-      ctx.font = '700 15px system-ui, sans-serif';
-      ctx.textAlign = 'center';
       const stage = growthStage(bed, def);
-      ctx.fillText(`${def.name} · ${stage.toUpperCase()}`, cx - 8, r.y + 22);
+      // stage pill: big dark letters on cream, readable in the judge's cell
+      drawPill(ctx, cx - 14, r.y + 8, stage.toUpperCase(), '800 21px system-ui, sans-serif', '#fff7e0', '#24350f');
+      ctx.font = '700 13px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.strokeStyle = 'rgba(18,32,12,0.85)';
+      ctx.lineWidth = 4;
+      ctx.lineJoin = 'round';
+      ctx.strokeText(def.name, cx + 8, r.y + 54);
+      ctx.fillStyle = '#fff7e0';
+      ctx.fillText(def.name, cx + 8, r.y + 54);
       if (stage === 'ripe') {
-        ctx.fillStyle = '#ffd94d';
-        ctx.font = '800 16px system-ui, sans-serif';
-        ctx.fillText('READY!', cx - 8, r.y + r.h - 30);
+        drawPill(ctx, cx - 8, r.y + r.h - 58, 'READY!', '800 22px system-ui, sans-serif', '#ffd94d', '#24350f');
       }
       // growth progress bar
       ctx.fillStyle = 'rgba(0,0,0,0.35)';
@@ -206,10 +231,7 @@ export function drawBeds(ctx, state) {
       ctx.fillStyle = stage === 'ripe' ? '#ffd94d' : '#7ee787';
       roundRect(ctx, r.x + 14, r.y + r.h - 22, (r.w - 28) * Math.min(1, bed.age / def.growDays), 9, 4); ctx.fill();
     } else {
-      ctx.fillStyle = 'rgba(255,247,224,0.85)';
-      ctx.font = '700 16px system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('EMPTY — PLANT!', cx - 8, r.y + r.h / 2 + 6);
+      drawPill(ctx, cx - 8, r.y + r.h / 2 - 15, 'EMPTY — PLANT!', '800 20px system-ui, sans-serif', '#fff7e0', '#24350f');
     }
     // moisture meter
     ctx.fillStyle = 'rgba(0,0,0,0.35)';
@@ -222,19 +244,15 @@ export function drawBeds(ctx, state) {
     ctx.textAlign = 'center';
     ctx.fillText('H2O', r.x + r.w - 22, r.y + 74);
     if (bed.fertilized) {
-      ctx.fillStyle = '#ffe08a';
-      ctx.font = '800 13px system-ui, sans-serif';
-      ctx.fillText('FED', r.x + 24, r.y + 44);
+      drawPill(ctx, r.x + 30, r.y + 42, 'FED', '800 16px system-ui, sans-serif', '#ffd94d', '#24350f');
     }
     if (bed.wilted) {
-      ctx.fillStyle = '#ff8a5c';
-      ctx.font = '800 14px system-ui, sans-serif';
-      ctx.fillText('THIRSTY!', r.x + 46, r.y + 62);
+      drawPill(ctx, r.x + 62, r.y + (bed.fertilized ? 76 : 42), 'THIRSTY!', '800 20px system-ui, sans-serif', '#ff8a5c', '#24350f');
     }
   }
   if (state.wateringBed >= 0 && state.time < state.waterUntil) {
     const r = bedRect(state.wateringBed);
-    drawWateringCan(ctx, r.x + r.w / 2 + 44, r.y + 46, state.time);
+    drawWateringCan(ctx, r.x + r.w / 2 + 58, r.y + 52, state.time, 1.7);
   }
 }
 

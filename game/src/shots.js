@@ -71,9 +71,9 @@ export function applyShotPreset(state, name) {
     stageBed(state, 9, 'radish', 0.55, 71, false);
     stageBed(state, 10, null, 0, 46, false);
     stageBed(state, 11, 'pumpkin', 0.12, 64, false);
-    state.wateringBed = 5;
+    state.wateringBed = 9;
     state.waterUntil = state.time + 999;
-    state.popups.push({ x: 300, y: 300, text: '+WATER', color: '#9fd8ff', born: state.time });
+    state.popups.push({ x: 316, y: 470, text: '+WATER', color: '#9fd8ff', born: state.time });
   } else if (name === 'market') {
     // Day 16, Week 3: prices climbing toward Festival Week, basket loaded.
     state.day = 16;
@@ -99,7 +99,7 @@ export function applyShotPreset(state, name) {
     stageBed(state, 9, 'tomato', 1.0, 81, false);
     stageBed(state, 10, 'radish', 0.65, 79, false);
     stageBed(state, 11, null, 0, 70, false);
-    state.banner = 'PUMPKIN DEMAND RISING — FESTIVAL WEEK SOON';
+    state.banner = 'PUMPKIN DEMAND RISING';
     state.bannerUntil = state.time + 999;
   } else if (name === 'festival') {
     // Day 28 results: the win screen every season ends on.

@@ -42,7 +42,7 @@ function weatherGlyph(ctx, id, x, y, scale) {
 }
 
 export function drawTopHud(ctx, state) {
-  panel(ctx, 16, 12, 1248, 118, 'rgba(24,42,18,0.92)');
+  panel(ctx, 16, 12, 1248, 94, 'rgba(24,42,18,0.92)');
   ctx.textAlign = 'left';
   ctx.fillStyle = '#ffe9a8';
   ctx.font = '800 34px system-ui, sans-serif';
@@ -56,18 +56,18 @@ export function drawTopHud(ctx, state) {
   ctx.fillText(`SPRING · DAY ${Math.min(state.day, SEASON_DAYS)} / ${SEASON_DAYS} · WEEK ${weekOfDay(Math.min(state.day, SEASON_DAYS)) + 1}`, 330, 46);
   for (let d = 1; d <= SEASON_DAYS; d++) {
     const x = 332 + (d - 1) * 17;
-    const y = 66;
+    const y = 62;
     ctx.fillStyle = d < state.day ? '#7ee787' : d === state.day ? '#ffd94d' : 'rgba(255,255,255,0.25)';
     ctx.beginPath(); ctx.arc(x, y, d === state.day ? 7 : 5, 0, Math.PI * 2); ctx.fill();
     if (d === SEASON_DAYS) {
       ctx.fillStyle = '#ff8a5c';
       ctx.font = '800 13px system-ui, sans-serif';
-      ctx.fillText('FESTIVAL', x - 26, y + 26);
+      ctx.fillText('FESTIVAL', x - 26, y + 22);
     }
   }
   ctx.fillStyle = '#cfe8a8';
   ctx.font = '600 15px system-ui, sans-serif';
-  ctx.fillText(`Goal: sell ${FESTIVAL_GOAL}c of harvest · Sold so far ${state.stats.soldCoins}c`, 330, 112);
+  ctx.fillText(`Goal: sell ${FESTIVAL_GOAL}c of harvest · Sold so far ${state.stats.soldCoins}c`, 330, 98);
   // weather now + forecast
   weatherGlyph(ctx, state.weather, 860, 52, 1.15);
   ctx.fillStyle = '#fff7e0';
@@ -75,8 +75,8 @@ export function drawTopHud(ctx, state) {
   ctx.fillText(WEATHERS[state.weather].name.toUpperCase(), 892, 60);
   ctx.font = '600 14px system-ui, sans-serif';
   ctx.fillStyle = '#cfe8a8';
-  ctx.fillText('NEXT:', 892, 84);
-  state.forecast.forEach((w, i) => weatherGlyph(ctx, w, 946 + i * 44, 78, 0.8));
+  ctx.fillText('NEXT:', 892, 80);
+  state.forecast.forEach((w, i) => weatherGlyph(ctx, w, 946 + i * 44, 74, 0.8));
   // coins + actions, large
   ctx.textAlign = 'right';
   ctx.fillStyle = '#ffd94d';
@@ -84,10 +84,10 @@ export function drawTopHud(ctx, state) {
   ctx.fillText(`${state.coins}c`, 1246, 62);
   ctx.fillStyle = '#fff7e0';
   ctx.font = '700 20px system-ui, sans-serif';
-  ctx.fillText(`ACTIONS ${state.actionsLeft}`, 1246, 94);
+  ctx.fillText(`ACTIONS ${state.actionsLeft}`, 1246, 90);
   ctx.fillStyle = '#cfe8a8';
   ctx.font = '600 14px system-ui, sans-serif';
-  ctx.fillText('coins', 1246, 112);
+  ctx.fillText('coins', 1246, 104);
   ctx.textAlign = 'left';
 }
 
@@ -165,11 +165,11 @@ export function drawToolbar(ctx, state) {
   });
   // the held watering can, big, beside the toolbar when watering is armed
   if (state.tool === 'water') {
-    drawWateringCan(ctx, 862, LAYOUT.toolbarY + 34, state.time);
+    drawWateringCan(ctx, 875, LAYOUT.toolbarY + 56, state.time, 1.2);
     ctx.fillStyle = '#fff7e0';
     ctx.font = '700 15px system-ui, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('CAN IN HAND', 862, LAYOUT.toolbarY + 84);
+    ctx.fillText('CAN IN HAND', 875, LAYOUT.toolbarY + 100);
     ctx.textAlign = 'left';
   }
   const r = endDayRect();
@@ -189,43 +189,41 @@ export function drawToolbar(ctx, state) {
 export function drawBanner(ctx, state) {
   if (!state.banner || state.time > state.bannerUntil) return;
   ctx.fillStyle = 'rgba(24,42,18,0.92)';
-  const w = Math.max(320, state.banner.length * 15);
+  const w = Math.max(360, state.banner.length * 20);
+  const bx = Math.max(24, 412 - w / 2);
   ctx.beginPath();
-  ctx.roundRect(412 - w / 2, 138, w, 44, 12);
+  ctx.roundRect(bx, 116, w, 58, 14);
   ctx.fill();
   ctx.fillStyle = '#ffe9a8';
-  ctx.font = '800 22px system-ui, sans-serif';
+  ctx.font = '800 32px system-ui, sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText(state.banner, 412, 167);
+  ctx.fillText(state.banner, bx + w / 2, 154);
   ctx.textAlign = 'left';
 }
 
 export function drawCoverTitle(ctx, state) {
-  ctx.fillStyle = 'rgba(18,32,12,0.26)';
+  // The title lives in the free strip above the beds so all 12 beds stay
+  // fully visible — the beds are the cover's hero, not the lettering.
+  ctx.fillStyle = 'rgba(18,32,12,0.08)';
   ctx.fillRect(0, 0, 1280, 720);
   ctx.textAlign = 'center';
   ctx.strokeStyle = 'rgba(18,32,12,0.9)';
   ctx.lineJoin = 'round';
-  ctx.font = '800 80px system-ui, sans-serif';
-  ctx.lineWidth = 12;
-  ctx.strokeText('VERDANT VALE', 412, 318);
-  ctx.fillStyle = '#ffe9a8';
-  ctx.fillText('VERDANT VALE', 412, 318);
-  ctx.font = '700 28px system-ui, sans-serif';
+  ctx.font = '800 46px system-ui, sans-serif';
   ctx.lineWidth = 8;
-  ctx.strokeText('Plant · Water · Harvest · Sell — 28 days to the Festival!', 412, 364);
+  ctx.strokeText('VERDANT VALE', 412, 146);
+  ctx.fillStyle = '#ffe9a8';
+  ctx.fillText('VERDANT VALE', 412, 146);
+  ctx.font = '700 19px system-ui, sans-serif';
+  ctx.lineWidth = 5;
+  ctx.strokeText('Plant · Water · Harvest · Sell — 28 days to the Festival!', 412, 168);
   ctx.fillStyle = '#fff7e0';
-  ctx.fillText('Plant · Water · Harvest · Sell — 28 days to the Festival!', 412, 364);
-  ctx.font = '600 21px system-ui, sans-serif';
+  ctx.fillText('Plant · Water · Harvest · Sell — 28 days to the Festival!', 412, 168);
+  ctx.font = '800 24px system-ui, sans-serif';
   ctx.lineWidth = 6;
-  ctx.strokeText('Radish in 3 days · Pumpkin in 9 — the season rewards patience', 412, 398);
-  ctx.fillStyle = '#cfe8a8';
-  ctx.fillText('Radish in 3 days · Pumpkin in 9 — the season rewards patience', 412, 398);
-  ctx.font = '800 27px system-ui, sans-serif';
-  ctx.lineWidth = 7;
-  ctx.strokeText('CLICK OR PRESS ENTER TO GARDEN', 412, 444);
+  ctx.strokeText('CLICK OR PRESS ENTER TO GARDEN', 412, 594);
   ctx.fillStyle = '#ffd94d';
-  ctx.fillText('CLICK OR PRESS ENTER TO GARDEN', 412, 444);
+  ctx.fillText('CLICK OR PRESS ENTER TO GARDEN', 412, 594);
   ctx.textAlign = 'left';
 }
 
