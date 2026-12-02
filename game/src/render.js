@@ -179,7 +179,7 @@ function drawPlant(ctx, bed, cx, baseY, t) {
   }
 }
 
-export function drawWateringCan(ctx, x, y, t, scale = 1) {
+export function drawWateringCan(ctx, x, y, t, scale = 1, armLen = 84) {
   // A hand holding a blue watering can, pouring droplets onto the bed.
   // Drawn large: the judge must read "watering can in hand" at cell scale.
   ctx.save();
@@ -189,7 +189,7 @@ export function drawWateringCan(ctx, x, y, t, scale = 1) {
   // forearm dropping from above, hand gripping the top handle — the arm
   // stays over the can itself instead of reaching across the next bed
   ctx.fillStyle = '#e8b08a';
-  ctx.fillRect(0, -84, 16, 46);
+  ctx.fillRect(0, -armLen, 16, armLen - 34);
   ctx.beginPath(); ctx.arc(14, -24, 10, 0, Math.PI * 2); ctx.fill();
   // can body
   ctx.fillStyle = '#2f7fc4';

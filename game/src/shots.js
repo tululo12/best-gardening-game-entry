@@ -42,7 +42,7 @@ export function applyShotPreset(state, name) {
     stageBed(state, 6, 'pumpkin', 0.7, 55, true);
     stageBed(state, 7, 'sunflower', 1.0, 62, false);
     stageBed(state, 8, 'radish', 0.5, 48, false);
-    stageBed(state, 9, null, 0, 44, false);
+    stageBed(state, 9, 'sunflower', 0.08, 44, false);
     stageBed(state, 10, 'tomato', 0.3, 52, false);
     stageBed(state, 11, 'pumpkin', 0.05, 68, false);
     state.wateringBed = 10;

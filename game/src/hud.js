@@ -52,7 +52,7 @@ export function drawTopHud(ctx, state) {
   ctx.fillText('Grow the Harvest Festival', 34, 78);
   // season calendar: 28 day dots, today ringed, festival flagged
   ctx.fillStyle = '#fff7e0';
-  ctx.font = '700 19px system-ui, sans-serif';
+  ctx.font = '700 23px system-ui, sans-serif';
   ctx.fillText(`SPRING · DAY ${Math.min(state.day, SEASON_DAYS)} / ${SEASON_DAYS} · WEEK ${weekOfDay(Math.min(state.day, SEASON_DAYS)) + 1}`, 330, 46);
   for (let d = 1; d <= SEASON_DAYS; d++) {
     const x = 332 + (d - 1) * 17;
@@ -73,10 +73,10 @@ export function drawTopHud(ctx, state) {
   ctx.fillStyle = '#fff7e0';
   ctx.font = '800 24px system-ui, sans-serif';
   ctx.fillText(WEATHERS[state.weather].name.toUpperCase(), 892, 60);
-  ctx.font = '600 14px system-ui, sans-serif';
+  ctx.font = '600 17px system-ui, sans-serif';
   ctx.fillStyle = '#cfe8a8';
   ctx.fillText('NEXT:', 892, 80);
-  state.forecast.forEach((w, i) => weatherGlyph(ctx, w, 950 + i * 46, 74, 1.0));
+  state.forecast.forEach((w, i) => weatherGlyph(ctx, w, 966 + i * 44, 74, 1.0));
   // coins + actions, large
   ctx.textAlign = 'right';
   ctx.fillStyle = '#ffd94d';
@@ -101,34 +101,34 @@ export function drawSidePanel(ctx, state) {
   // off on its own clock), then seed and basket counts
   CROP_ORDER.forEach((id, i) => {
     const def = CROPS[id];
-    const y = 208 + i * 44;
+    const y = 202 + i * 42;
     ctx.fillStyle = def.fruit;
     ctx.beginPath(); ctx.arc(x + 26, y + 8, 10, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#fff7e0';
     ctx.font = '700 20px system-ui, sans-serif';
     ctx.fillText(def.name, x + 44, y + 16);
-    ctx.font = '800 26px system-ui, sans-serif';
+    ctx.font = '800 24px system-ui, sans-serif';
     const sched = `${def.growDays} DAYS`;
-    const schedW = ctx.measureText(sched).width + 16;
+    const schedW = ctx.measureText(sched).width + 12;
     ctx.fillStyle = '#fff7e0';
     ctx.beginPath();
-    ctx.roundRect(x + 164, y + 1, schedW, 30, 9);
+    ctx.roundRect(x + 158, y + 1, schedW, 28, 9);
     ctx.fill();
     ctx.fillStyle = '#24350f';
     ctx.textAlign = 'center';
-    ctx.fillText(sched, x + 164 + schedW / 2, y + 24);
+    ctx.fillText(sched, x + 158 + schedW / 2, y + 22);
     ctx.textAlign = 'right';
     ctx.fillStyle = '#fff7e0';
     ctx.font = '800 20px system-ui, sans-serif';
-    ctx.fillText(`seeds ${state.seeds[id]}`, x + 348, y + 16);
+    ctx.fillText(`seeds ${state.seeds[id]}`, x + 338, y + 16);
     ctx.fillStyle = '#ffd166';
-    ctx.fillText(`basket ${state.basket[id]}`, x + 426, y + 16);
+    ctx.fillText(`basket ${state.basket[id]}`, x + 430, y + 16);
     ctx.textAlign = 'left';
   });
   // market board
   ctx.fillStyle = '#ffe9a8';
   ctx.font = '800 22px system-ui, sans-serif';
-  ctx.fillText('MARKET — CLICK: BUY ◀ · SELL ▶', x + 18, 376);
+  ctx.fillText('MARKET — CLICK: BUY ◀ · SELL ▶', x + 18, 380);
   CROP_ORDER.forEach((id, i) => {
     const def = CROPS[id];
     const r = marketRowRect(i);
@@ -141,14 +141,14 @@ export function drawSidePanel(ctx, state) {
     ctx.textAlign = 'right';
     ctx.fillStyle = '#ffd94d';
     ctx.font = '800 26px system-ui, sans-serif';
-    ctx.fillText(`sell ${price}c`, r.x + r.w - 110, r.y + 30);
+    ctx.fillText(`sell ${price}c`, r.x + r.w - 124, r.y + 30);
     ctx.fillStyle = demand.includes('HOT') ? '#ff9d5c' : '#cfe8a8';
-    ctx.font = '800 17px system-ui, sans-serif';
+    ctx.font = '800 20px system-ui, sans-serif';
     ctx.fillText(demand, r.x + r.w - 10, r.y + 28);
     ctx.textAlign = 'left';
   });
   ctx.fillStyle = '#cfe8a8';
-  ctx.font = '600 13px system-ui, sans-serif';
+  ctx.font = '600 16px system-ui, sans-serif';
   ctx.fillText('Pumpkin demand spikes in Festival Week (Week 4).', x + 18, 580);
 }
 
@@ -167,17 +167,17 @@ export function drawToolbar(ctx, state) {
     ctx.font = '800 22px system-ui, sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText(tool.label, r.x + r.w / 2, r.y + 32);
-    ctx.font = '600 14px system-ui, sans-serif';
+    ctx.font = tool.id === 'feed' ? '700 17px system-ui, sans-serif' : '600 15px system-ui, sans-serif';
     ctx.fillText(tool.id === 'plant' ? `${CROPS[state.selectedCrop].name} selected` : tool.hint, r.x + r.w / 2, r.y + 56);
     ctx.textAlign = 'left';
   });
   // the held watering can, big, beside the toolbar when watering is armed
   if (state.tool === 'water') {
-    drawWateringCan(ctx, 875, LAYOUT.toolbarY + 56, state.time, 1.2);
+    drawWateringCan(ctx, 875, LAYOUT.toolbarY + 64, state.time, 1.2, 64);
     ctx.fillStyle = '#fff7e0';
     ctx.font = '700 15px system-ui, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('CAN IN HAND', 875, LAYOUT.toolbarY + 100);
+    ctx.fillText('CAN IN HAND', 875, LAYOUT.toolbarY + 108);
     ctx.textAlign = 'left';
   }
   const r = endDayRect();
@@ -212,7 +212,7 @@ export function drawBanner(ctx, state) {
 export function drawCoverTitle(ctx, state) {
   // The title lives in the free strip above the beds so all 12 beds stay
   // fully visible — the beds are the cover's hero, not the lettering.
-  ctx.fillStyle = 'rgba(18,32,12,0.08)';
+  ctx.fillStyle = 'rgba(18,32,12,0.05)';
   ctx.fillRect(0, 0, 1280, 720);
   ctx.textAlign = 'center';
   ctx.strokeStyle = 'rgba(18,32,12,0.9)';
@@ -238,9 +238,9 @@ export function drawCoverTitle(ctx, state) {
 export function drawFestival(ctx, state) {
   // a lighter veil than a full blackout: the finished garden stays visible
   // behind the result, with a calmer strip only behind the text block
-  ctx.fillStyle = 'rgba(18,32,12,0.47)';
+  ctx.fillStyle = 'rgba(18,32,12,0.27)';
   ctx.fillRect(0, 0, 1280, 720);
-  ctx.fillStyle = 'rgba(18,32,12,0.26)';
+  ctx.fillStyle = 'rgba(18,32,12,0.13)';
   ctx.beginPath();
   ctx.roundRect(190, 138, 900, 470, 24);
   ctx.fill();
