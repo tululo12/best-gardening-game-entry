@@ -61,8 +61,8 @@ export function drawTopHud(ctx, state) {
     ctx.beginPath(); ctx.arc(x, y, d === state.day ? 7 : 5, 0, Math.PI * 2); ctx.fill();
     if (d === SEASON_DAYS) {
       ctx.fillStyle = '#ff8a5c';
-      ctx.font = '800 13px system-ui, sans-serif';
-      ctx.fillText('FESTIVAL', x - 26, y + 22);
+      ctx.font = '800 17px system-ui, sans-serif';
+      ctx.fillText('FESTIVAL', x - 34, y + 24);
     }
   }
   ctx.fillStyle = '#cfe8a8';
@@ -76,7 +76,7 @@ export function drawTopHud(ctx, state) {
   ctx.font = '600 14px system-ui, sans-serif';
   ctx.fillStyle = '#cfe8a8';
   ctx.fillText('NEXT:', 892, 80);
-  state.forecast.forEach((w, i) => weatherGlyph(ctx, w, 946 + i * 44, 74, 0.8));
+  state.forecast.forEach((w, i) => weatherGlyph(ctx, w, 950 + i * 46, 74, 1.0));
   // coins + actions, large
   ctx.textAlign = 'right';
   ctx.fillStyle = '#ffd94d';
@@ -97,24 +97,32 @@ export function drawSidePanel(ctx, state) {
   ctx.fillStyle = '#ffe9a8';
   ctx.font = '800 26px system-ui, sans-serif';
   ctx.fillText('SEED & HARVEST INVENTORY', x + 18, 188);
-  // inventory rows
+  // inventory rows: name, a big schedule pill ("9 DAYS" — each crop pays
+  // off on its own clock), then seed and basket counts
   CROP_ORDER.forEach((id, i) => {
     const def = CROPS[id];
     const y = 208 + i * 44;
     ctx.fillStyle = def.fruit;
-    ctx.beginPath(); ctx.arc(x + 32, y + 8, 11, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(x + 26, y + 8, 10, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#fff7e0';
-    ctx.font = '700 21px system-ui, sans-serif';
-    ctx.fillText(def.name, x + 54, y + 16);
-    ctx.font = '600 15px system-ui, sans-serif';
-    ctx.fillStyle = '#cfe8a8';
-    ctx.fillText(`${def.growDays}d`, x + 172, y + 16);
+    ctx.font = '700 20px system-ui, sans-serif';
+    ctx.fillText(def.name, x + 44, y + 16);
+    ctx.font = '800 26px system-ui, sans-serif';
+    const sched = `${def.growDays} DAYS`;
+    const schedW = ctx.measureText(sched).width + 16;
+    ctx.fillStyle = '#fff7e0';
+    ctx.beginPath();
+    ctx.roundRect(x + 164, y + 1, schedW, 30, 9);
+    ctx.fill();
+    ctx.fillStyle = '#24350f';
+    ctx.textAlign = 'center';
+    ctx.fillText(sched, x + 164 + schedW / 2, y + 24);
     ctx.textAlign = 'right';
     ctx.fillStyle = '#fff7e0';
-    ctx.font = '800 21px system-ui, sans-serif';
-    ctx.fillText(`seeds ${state.seeds[id]}`, x + 302, y + 16);
+    ctx.font = '800 20px system-ui, sans-serif';
+    ctx.fillText(`seeds ${state.seeds[id]}`, x + 348, y + 16);
     ctx.fillStyle = '#ffd166';
-    ctx.fillText(`basket ${state.basket[id]}`, x + 414, y + 16);
+    ctx.fillText(`basket ${state.basket[id]}`, x + 426, y + 16);
     ctx.textAlign = 'left';
   });
   // market board
@@ -228,28 +236,50 @@ export function drawCoverTitle(ctx, state) {
 }
 
 export function drawFestival(ctx, state) {
-  ctx.fillStyle = 'rgba(18,32,12,0.78)';
+  // a lighter veil than a full blackout: the finished garden stays visible
+  // behind the result, with a calmer strip only behind the text block
+  ctx.fillStyle = 'rgba(18,32,12,0.47)';
   ctx.fillRect(0, 0, 1280, 720);
+  ctx.fillStyle = 'rgba(18,32,12,0.26)';
+  ctx.beginPath();
+  ctx.roundRect(190, 138, 900, 470, 24);
+  ctx.fill();
   ctx.textAlign = 'center';
+  ctx.strokeStyle = 'rgba(18,32,12,0.85)';
+  ctx.lineJoin = 'round';
   ctx.fillStyle = state.festivalWon ? '#ffd94d' : '#ffb08a';
   ctx.font = '800 76px system-ui, sans-serif';
+  ctx.lineWidth = 10;
+  ctx.strokeText(state.festivalWon ? 'FESTIVAL CHAMPION!' : 'SEASON OVER', 640, 200);
   ctx.fillText(state.festivalWon ? 'FESTIVAL CHAMPION!' : 'SEASON OVER', 640, 200);
   ctx.fillStyle = '#fff7e0';
   ctx.font = '700 30px system-ui, sans-serif';
+  ctx.lineWidth = 6;
+  ctx.strokeText(state.festivalWon ? 'Your harvest fed the whole vale!' : `The festival needed ${FESTIVAL_GOAL}c of harvest`, 640, 248);
   ctx.fillText(state.festivalWon ? 'Your harvest fed the whole vale!' : `The festival needed ${FESTIVAL_GOAL}c of harvest`, 640, 248);
   ctx.font = '800 64px system-ui, sans-serif';
   ctx.fillStyle = '#ffd94d';
+  ctx.lineWidth = 9;
+  ctx.strokeText(`SOLD ${state.stats.soldCoins}c`, 640, 340);
   ctx.fillText(`SOLD ${state.stats.soldCoins}c`, 640, 340);
   ctx.font = '800 44px system-ui, sans-serif';
   ctx.fillStyle = '#fff7e0';
+  ctx.lineWidth = 7;
+  ctx.strokeText(`FINAL COINS ${state.coins}c`, 640, 404);
   ctx.fillText(`FINAL COINS ${state.coins}c`, 640, 404);
   ctx.font = '700 30px system-ui, sans-serif';
   ctx.fillStyle = '#cfe8a8';
+  ctx.lineWidth = 6;
+  ctx.strokeText(`Planted ${state.stats.planted} · Watered ${state.stats.watered} · Harvested ${state.stats.harvested}`, 640, 460);
   ctx.fillText(`Planted ${state.stats.planted} · Watered ${state.stats.watered} · Harvested ${state.stats.harvested}`, 640, 460);
   ctx.font = '600 22px system-ui, sans-serif';
+  ctx.lineWidth = 5;
+  ctx.strokeText(state.festivalWon ? 'Pumpkins in Week 4 paid for the crown.' : 'Tip: plant pumpkins early — Week 4 pays 1.45×.', 640, 504);
   ctx.fillText(state.festivalWon ? 'Pumpkins in Week 4 paid for the crown.' : 'Tip: plant pumpkins early — Week 4 pays 1.45×.', 640, 504);
   ctx.fillStyle = '#ffd94d';
   ctx.font = '800 28px system-ui, sans-serif';
+  ctx.lineWidth = 6;
+  ctx.strokeText('PRESS ENTER — NEW SEASON', 640, 568);
   ctx.fillText('PRESS ENTER — NEW SEASON', 640, 568);
   ctx.textAlign = 'left';
 }

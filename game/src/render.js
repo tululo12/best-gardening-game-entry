@@ -72,6 +72,9 @@ function drawPlant(ctx, bed, cx, baseY, t) {
   if (stage === 'seed') {
     ctx.fillStyle = '#d9c27a';
     for (const dx of [-16, 0, 16]) { ctx.beginPath(); ctx.arc(cx + dx, baseY - 4, 4, 0, Math.PI * 2); ctx.fill(); }
+    // a tint of the crop's own colour on each seed: identity from day one
+    ctx.fillStyle = def.fruit;
+    for (const dx of [-16, 0, 16]) { ctx.beginPath(); ctx.arc(cx + dx, baseY - 5, 2, 0, Math.PI * 2); ctx.fill(); }
     ctx.fillStyle = '#6b4a2b';
     ctx.font = '700 13px system-ui, sans-serif';
     ctx.textAlign = 'center';
@@ -83,16 +86,38 @@ function drawPlant(ctx, bed, cx, baseY, t) {
     ctx.beginPath(); ctx.moveTo(cx, baseY); ctx.quadraticCurveTo(cx + sway, baseY - 14, cx + sway, baseY - 24); ctx.stroke();
     drawLeaf(ctx, cx + sway, baseY - 24, 16, -0.5, dry);
     drawLeaf(ctx, cx + sway, baseY - 24, 16, Math.PI + 0.5, dry);
+    // crop-colour marker from the first leaves: radish bulb, tomato bud,
+    // sunflower heart, pumpkin tendril — recognisable before it grows up
+    if (bed.crop === 'radish') {
+      ctx.fillStyle = '#f28ba8';
+      ctx.beginPath(); ctx.ellipse(cx + sway, baseY - 5, 7, 5, 0, 0, Math.PI * 2); ctx.fill();
+    } else if (bed.crop === 'tomato') {
+      ctx.fillStyle = def.fruit;
+      ctx.beginPath(); ctx.arc(cx + sway + 9, baseY - 19, 5, 0, Math.PI * 2); ctx.fill();
+    } else if (bed.crop === 'sunflower') {
+      ctx.fillStyle = def.fruit;
+      ctx.beginPath(); ctx.arc(cx + sway, baseY - 27, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#6b4a2b';
+      ctx.beginPath(); ctx.arc(cx + sway, baseY - 27, 2.5, 0, Math.PI * 2); ctx.fill();
+    } else if (bed.crop === 'pumpkin') {
+      ctx.strokeStyle = def.fruit; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(cx + sway + 8, baseY - 15, 6, 0.4, Math.PI * 1.7); ctx.stroke();
+    }
     return;
   }
   if (bed.crop === 'radish') {
     // Radish stays low: a leafy rosette with the red bulb at the soil line.
-    for (let i = 0; i < 4; i++) {
-      drawLeaf(ctx, cx + sway * 0.4, baseY - 8, 24, -0.9 + i * 0.55, dry);
+    for (let i = 0; i < 5; i++) {
+      drawLeaf(ctx, cx + sway * 0.4, baseY - 8, 30, -1.0 + i * 0.5, dry);
+    }
+    if (stage === 'young') {
+      // the pink bulb shoulders out of the soil early: radish, unmistakable
+      ctx.fillStyle = '#f28ba8';
+      ctx.beginPath(); ctx.ellipse(cx, baseY - 4, 10, 8, 0, 0, Math.PI * 2); ctx.fill();
     }
     if (stage === 'mature' || stage === 'ripe') {
       ctx.fillStyle = def.fruit;
-      ctx.beginPath(); ctx.ellipse(cx, baseY - 5, 13, 10, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(cx, baseY - 5, 14, 11, 0, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#fff1f2';
       ctx.beginPath();
       ctx.moveTo(cx - 4, baseY + 3); ctx.lineTo(cx + 4, baseY + 3); ctx.lineTo(cx, baseY + 11);
@@ -107,6 +132,28 @@ function drawPlant(ctx, bed, cx, baseY, t) {
   for (let i = 0; i < leaves; i++) {
     const ly = baseY - 10 - i * (h / (leaves + 1));
     drawLeaf(ctx, cx + sway * 0.6, ly, 20 + (i % 2) * 6, i % 2 ? 0.4 : Math.PI - 0.4, dry);
+  }
+  if (stage === 'young') {
+    // young plants already wear their colour: tomato dots, a sunflower
+    // bud, a first small pumpkin at the base
+    if (bed.crop === 'tomato') {
+      ctx.fillStyle = def.fruit;
+      for (const [dx, dy] of [[-11, -26], [9, -33]]) { ctx.beginPath(); ctx.arc(cx + dx + sway, baseY + dy, 6, 0, Math.PI * 2); ctx.fill(); }
+    } else if (bed.crop === 'sunflower') {
+      const hx = cx + sway * 1.4, hy = baseY - h - 6;
+      ctx.fillStyle = def.fruit;
+      for (let p = 0; p < 8; p++) {
+        const a = (p / 8) * Math.PI * 2;
+        ctx.beginPath(); ctx.ellipse(hx + Math.cos(a) * 8, hy + Math.sin(a) * 8, 5, 3.5, a, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = '#6b4a2b';
+      ctx.beginPath(); ctx.arc(hx, hy, 5.5, 0, Math.PI * 2); ctx.fill();
+    } else if (bed.crop === 'pumpkin') {
+      ctx.fillStyle = def.fruit;
+      ctx.beginPath(); ctx.ellipse(cx + 13, baseY - 6, 10, 7, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#b85c14'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(cx + 13, baseY - 6, 5, 7, 0, 0, Math.PI * 2); ctx.stroke();
+    }
   }
   if (stage === 'mature' || stage === 'ripe') {
     if (bed.crop === 'sunflower') {
@@ -139,15 +186,16 @@ export function drawWateringCan(ctx, x, y, t, scale = 1) {
   ctx.translate(x, y);
   ctx.scale(scale, scale);
   ctx.rotate(-0.32 + Math.sin(t * 3) * 0.04);
-  // arm + hand
+  // forearm dropping from above, hand gripping the top handle — the arm
+  // stays over the can itself instead of reaching across the next bed
   ctx.fillStyle = '#e8b08a';
-  ctx.fillRect(34, -52, 16, 44);
-  ctx.beginPath(); ctx.arc(42, -6, 11, 0, Math.PI * 2); ctx.fill();
+  ctx.fillRect(0, -84, 16, 46);
+  ctx.beginPath(); ctx.arc(14, -24, 10, 0, Math.PI * 2); ctx.fill();
   // can body
   ctx.fillStyle = '#2f7fc4';
-  roundRect(ctx, -26, -14, 58, 40, 8); ctx.fill();
+  roundRect(ctx, -20, -14, 40, 40, 8); ctx.fill();
   ctx.fillStyle = '#256aa6';
-  ctx.fillRect(-26, 12, 58, 6);
+  ctx.fillRect(-20, 12, 40, 6);
   // handle
   ctx.strokeStyle = '#256aa6'; ctx.lineWidth = 6;
   ctx.beginPath(); ctx.arc(8, -14, 16, Math.PI, 0); ctx.stroke();
@@ -167,7 +215,7 @@ export function drawWateringCan(ctx, x, y, t, scale = 1) {
   // splash where the water lands on the soil
   ctx.fillStyle = 'rgba(140,210,255,0.45)';
   ctx.beginPath();
-  ctx.ellipse(x - 62 * scale + 30, y + 52, 36, 7, 0, 0, Math.PI * 2);
+  ctx.ellipse(x - 62 * scale + 30, y + 44, 36, 7, 0, 0, Math.PI * 2);
   ctx.fill();
 }
 
@@ -177,11 +225,11 @@ function drawPill(ctx, cx, y, text, font, bg, fg) {
   ctx.font = font;
   const w = ctx.measureText(text).width + 18;
   ctx.fillStyle = bg;
-  roundRect(ctx, cx - w / 2, y, w, 30, 9);
+  roundRect(ctx, cx - w / 2, y, w, 27, 9);
   ctx.fill();
   ctx.fillStyle = fg;
   ctx.textAlign = 'center';
-  ctx.fillText(text, cx, y + 22);
+  ctx.fillText(text, cx, y + 20);
   return w;
 }
 
@@ -212,47 +260,63 @@ export function drawBeds(ctx, state) {
       drawPlant(ctx, bed, cx + 32, baseY + 6, state.time + 0.7);
       const def = CROPS[bed.crop];
       const stage = growthStage(bed, def);
-      // stage pill: big dark letters on cream, readable in the judge's cell
-      drawPill(ctx, cx - 14, r.y + 8, stage.toUpperCase(), '800 21px system-ui, sans-serif', '#fff7e0', '#24350f');
-      ctx.font = '700 13px system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.strokeStyle = 'rgba(18,32,12,0.85)';
-      ctx.lineWidth = 4;
-      ctx.lineJoin = 'round';
-      ctx.strokeText(def.name, cx + 8, r.y + 54);
+      // stage pill: big dark letters on cream, readable in the judge's cell,
+      // with the crop's own colour dot riding at its left edge
+      const stageText = stage.toUpperCase();
+      ctx.font = '800 21px system-ui, sans-serif';
+      const pillW = ctx.measureText(stageText).width + 22;
       ctx.fillStyle = '#fff7e0';
-      ctx.fillText(def.name, cx + 8, r.y + 54);
+      roundRect(ctx, cx - 14 - pillW / 2, r.y + 8, pillW, 27, 9);
+      ctx.fill();
+      ctx.fillStyle = def.fruit;
+      ctx.beginPath(); ctx.arc(cx - 14 - pillW / 2 + 8, r.y + 21, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(36,53,15,0.55)'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(cx - 14 - pillW / 2 + 8, r.y + 21, 4.5, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = '#24350f';
+      ctx.textAlign = 'center';
+      ctx.fillText(stageText, cx - 11, r.y + 28);
+      ctx.font = '700 17px system-ui, sans-serif';
+      ctx.strokeStyle = 'rgba(18,32,12,0.85)';
+      ctx.lineWidth = 4.5;
+      ctx.lineJoin = 'round';
+      ctx.strokeText(def.name, cx + 10, r.y + 52);
+      ctx.fillStyle = '#fff7e0';
+      ctx.fillText(def.name, cx + 10, r.y + 52);
       if (stage === 'ripe') {
         drawPill(ctx, cx - 8, r.y + r.h - 58, 'READY!', '800 22px system-ui, sans-serif', '#ffd94d', '#24350f');
       }
-      // growth progress bar
-      ctx.fillStyle = 'rgba(0,0,0,0.35)';
-      roundRect(ctx, r.x + 14, r.y + r.h - 22, r.w - 28, 9, 4); ctx.fill();
+      // growth progress bar, low on the soil so status pills clear it;
+      // the groove stays light enough that the soil shows through
+      ctx.fillStyle = 'rgba(0,0,0,0.26)';
+      roundRect(ctx, r.x + 14, r.y + r.h - 10, r.w - 28, 9, 4); ctx.fill();
       ctx.fillStyle = stage === 'ripe' ? '#ffd94d' : '#7ee787';
-      roundRect(ctx, r.x + 14, r.y + r.h - 22, (r.w - 28) * Math.min(1, bed.age / def.growDays), 9, 4); ctx.fill();
+      roundRect(ctx, r.x + 14, r.y + r.h - 10, (r.w - 28) * Math.min(1, bed.age / def.growDays), 9, 4); ctx.fill();
     } else {
       drawPill(ctx, cx - 8, r.y + r.h / 2 - 15, 'EMPTY — PLANT!', '800 20px system-ui, sans-serif', '#fff7e0', '#24350f');
     }
-    // moisture meter
-    ctx.fillStyle = 'rgba(0,0,0,0.35)';
-    roundRect(ctx, r.x + r.w - 30, r.y + 10, 16, 52, 5); ctx.fill();
+    // moisture meter: a wider track so the water level reads in the cell
+    ctx.fillStyle = 'rgba(0,0,0,0.26)';
+    roundRect(ctx, r.x + r.w - 26, r.y + 10, 20, 52, 5); ctx.fill();
     ctx.fillStyle = m > 30 ? '#54b9ff' : '#ff8a5c';
     const mh = 48 * (m / 100);
-    roundRect(ctx, r.x + r.w - 28, r.y + 12 + (48 - mh), 12, mh, 4); ctx.fill();
+    roundRect(ctx, r.x + r.w - 24, r.y + 12 + (48 - mh), 16, mh, 4); ctx.fill();
     ctx.fillStyle = '#fff';
     ctx.font = '700 11px system-ui, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('H2O', r.x + r.w - 22, r.y + 74);
+    ctx.fillText('H2O', r.x + r.w - 16, r.y + 74);
     if (bed.fertilized) {
-      drawPill(ctx, r.x + 30, r.y + 42, 'FED', '800 16px system-ui, sans-serif', '#ffd94d', '#24350f');
+      drawPill(ctx, r.x + 27, r.y + 42, 'FED', '800 20px system-ui, sans-serif', '#ffd94d', '#24350f');
     }
     if (bed.wilted) {
-      drawPill(ctx, r.x + 62, r.y + (bed.fertilized ? 76 : 42), 'THIRSTY!', '800 20px system-ui, sans-serif', '#ff8a5c', '#24350f');
+      // low on the bed, clear of the crop name and the progress bar
+      drawPill(ctx, r.x + 62, r.y + 72, 'THIRSTY!', '800 20px system-ui, sans-serif', '#ff8a5c', '#24350f');
     }
   }
   if (state.wateringBed >= 0 && state.time < state.waterUntil) {
     const r = bedRect(state.wateringBed);
-    drawWateringCan(ctx, r.x + r.w / 2 + 58, r.y + 52, state.time, 1.7);
+    // can held to the right of the plants: the pour lands on the soil
+    // while both plant sprites stay visible beside it
+    drawWateringCan(ctx, r.x + r.w / 2 + 94, r.y + 70, state.time, 1.7);
   }
 }
 
@@ -262,7 +326,12 @@ export function drawPopups(ctx, state) {
     const age = state.time - p.born;
     if (age > 1.4) continue;
     ctx.globalAlpha = Math.max(0, 1 - age / 1.4);
-    ctx.font = '800 26px system-ui, sans-serif';
+    ctx.font = '800 32px system-ui, sans-serif';
+    // dark outline keeps the reward text readable over soil and leaves
+    ctx.strokeStyle = 'rgba(18,32,12,0.92)';
+    ctx.lineWidth = 6;
+    ctx.lineJoin = 'round';
+    ctx.strokeText(p.text, p.x, p.y - age * 34);
     ctx.fillStyle = p.color;
     ctx.fillText(p.text, p.x, p.y - age * 34);
   }

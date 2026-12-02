@@ -49,7 +49,8 @@ function addPopup(state, x, y, text, color) {
 export function applyBedAction(state, bedIndex) {
   const r = bedRect(bedIndex);
   const cx = r.x + r.w / 2;
-  const cy = r.y + 30;
+  // reward popups rise from low on the soil, clear of the stage pill
+  const cy = r.y + 104;
   if (state.tool === 'plant') {
     const err = plantCrop(state, bedIndex);
     if (err) { flash(state, err); playError(); } else { playPlant(); addPopup(state, cx, cy, 'PLANTED', '#b7f0a0'); }

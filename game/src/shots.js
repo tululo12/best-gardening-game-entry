@@ -62,7 +62,8 @@ export function applyShotPreset(state, name) {
     stageBed(state, 0, 'pumpkin', 0.85, 58, true);
     stageBed(state, 1, 'radish', 0.06, 76, false);
     stageBed(state, 2, 'tomato', 0.5, 34, false);
-    stageBed(state, 3, 'sunflower', 0.28, 61, false);
+    // hero bed 3: the cover's pumpkin sprout, now young
+    stageBed(state, 3, 'pumpkin', 0.5, 61, false);
     stageBed(state, 4, 'radish', 1.0, 66, false);
     stageBed(state, 5, 'tomato', 0.16, 80, false);
     stageBed(state, 6, 'pumpkin', 0.4, 3, false);
@@ -73,7 +74,8 @@ export function applyShotPreset(state, name) {
     stageBed(state, 11, 'pumpkin', 0.12, 64, false);
     state.wateringBed = 9;
     state.waterUntil = state.time + 999;
-    state.popups.push({ x: 316, y: 470, text: '+WATER', color: '#9fd8ff', born: state.time });
+    // popup low on the soil, clear of the stage pill and the crop name
+    state.popups.push({ x: 316, y: 532, text: '+WATER', color: '#9fd8ff', born: state.time });
   } else if (name === 'market') {
     // Day 16, Week 3: prices climbing toward Festival Week, basket loaded.
     state.day = 16;
@@ -90,7 +92,8 @@ export function applyShotPreset(state, name) {
     stageBed(state, 0, 'pumpkin', 1.0, 84, true);
     stageBed(state, 1, 'tomato', 0.9, 78, false);
     stageBed(state, 2, 'sunflower', 0.6, 82, false);
-    stageBed(state, 3, 'radish', 1.0, 88, false);
+    // hero bed 3: the same pumpkin, mature and swelling
+    stageBed(state, 3, 'pumpkin', 0.85, 88, false);
     stageBed(state, 4, 'pumpkin', 0.55, 74, false);
     stageBed(state, 5, 'tomato', 0.35, 80, true);
     stageBed(state, 6, 'radish', 0.2, 86, false);
@@ -101,6 +104,8 @@ export function applyShotPreset(state, name) {
     stageBed(state, 11, null, 0, 70, false);
     state.banner = 'PUMPKIN DEMAND RISING';
     state.bannerUntil = state.time + 999;
+    // bed 11 was just harvested: the coin popup is the harvest answering
+    state.popups.push({ x: 700, y: 478, text: '+114c', color: '#ffd94d', born: state.time });
   } else if (name === 'festival') {
     // Day 28 results: the win screen every season ends on.
     state.day = 29;
@@ -111,10 +116,20 @@ export function applyShotPreset(state, name) {
     state.stats = { planted: 34, watered: 41, harvested: 29, soldCoins: 612, bestDay: 128 };
     state.seeds = { radish: 0, sunflower: 1, tomato: 0, pumpkin: 0 };
     state.basket = { radish: 0, sunflower: 0, tomato: 0, pumpkin: 2 };
+    // the finished garden: every bed planted, most of it ripe — the hero
+    // pumpkin of bed 3 completes its run from the cover's sprout
     stageBed(state, 0, 'pumpkin', 1.0, 60, true);
     stageBed(state, 1, 'sunflower', 1.0, 58, false);
+    stageBed(state, 2, 'tomato', 1.0, 62, false);
+    stageBed(state, 3, 'pumpkin', 1.0, 64, false);
+    stageBed(state, 4, 'radish', 1.0, 60, false);
     stageBed(state, 5, 'tomato', 1.0, 55, false);
     stageBed(state, 6, 'pumpkin', 1.0, 62, false);
+    stageBed(state, 7, 'sunflower', 0.85, 57, false);
+    stageBed(state, 8, 'radish', 0.9, 59, false);
+    stageBed(state, 9, 'tomato', 0.7, 56, false);
+    stageBed(state, 10, 'pumpkin', 0.95, 63, false);
+    stageBed(state, 11, 'sunflower', 1.0, 58, false);
     state.phase = 'festival';
     state.festivalWon = true;
   }
